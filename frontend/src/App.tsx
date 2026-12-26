@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getStations, type Station } from "./api";
 import Headline from "./components/Headline";
@@ -7,10 +7,37 @@ import LeastReliable from "./components/LeastReliable";
 import StationDetail from "./components/StationDetail";
 import StationList from "./components/StationList";
 import StationMap from "./components/StationMap";
+import BoroughTrend from "./components/BoroughTrend";
+import Methodology from "./components/Methodology";
+import DisplaySettings from "./components/DisplaySettings";
+
+// Reads ?station=R23 from the address bar
+const stationFromUrl = () => new URLSearchParams(window.location.search).get("station");
 
 export default function App() {
   const stations = useQuery({ queryKey: ["stations"], queryFn: getStations });
-  const [selected, setSelected] = useState<Station | null>(null);
+  // We store only the stop ID; the URL is the source of truth, so links can be shared
+  const [selectedId, setSelectedId] = useState<string | null>(stationFromUrl);
+  const selected = stations.data?.find((s) => s.stop_id === selectedId) ?? null;
+
+  function selectStation(station: Station) {
+    setSelectedId(station.stop_id);
+    const url = new URL(window.location.href);
+    url.searchParams.set("station", station.stop_id);
+    window.history.pushState(null, "", url);
+  }
+
+  // The browser's back and forward buttons move between stations you opened
+  useEffect(() => {
+    const onPop = () => setSelectedId(stationFromUrl());
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  // The tab title names the station, which also helps screen readers and shared links
+  useEffect(() => {
+    document.title = selected ? `${selected.name} (${selected.routes}) · StepFree NYC` : "StepFree NYC";
+  }, [selected]);
 
   return (
     <>
@@ -21,6 +48,7 @@ export default function App() {
             <span className="brand-mark" aria-hidden="true">SF</span> StepFree NYC
           </p>
           <p className="topbar-note">Subway accessibility, from MTA open data</p>
+          <DisplaySettings />
         </div>
       </header>
 
@@ -40,11 +68,11 @@ export default function App() {
             <StationMap
               stations={stations.data}
               selectedComplexId={selected?.complex_id ?? null}
-              onSelect={setSelected}
+              onSelect={selectStation}
             />
             {selected && (
               <StationDetail
-                key={selected.complex_id}
+                key={selected.stop_id}
                 station={selected}
                 complexStops={stations.data.filter(
                   (s) => s.complex_id === selected.complex_id && s.stop_id !== selected.stop_id,
@@ -54,7 +82,7 @@ export default function App() {
             <StationList
               stations={stations.data}
               selectedComplexId={selected?.complex_id ?? null}
-              onSelect={setSelected}
+              onSelect={selectStation}
             />
           </>
         )}
@@ -63,6 +91,9 @@ export default function App() {
           <LeastReliable />
           <BoroughChart />
         </div>
+
+        <BoroughTrend />
+        <Methodology />
 
         <p className="visually-hidden" role="status" aria-live="polite">
           {selected ? `Selected ${selected.name}, ${selected.ada_label.toLowerCase()}.` : ""}

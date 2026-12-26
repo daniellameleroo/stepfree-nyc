@@ -61,3 +61,11 @@ export const getBoroughSummary = () => get<BoroughSummary[]>("/api/boroughs/summ
 
 // Shared helper: 0.569 -> "56.9%"
 export const percent = (value: number) => `${(value * 100).toFixed(1)}%`;
+
+export interface BoroughMonth {
+  month: string;
+  borough: string;
+  availability: number;
+}
+
+export const getBoroughTrend = () => get<BoroughMonth[]>("/api/boroughs/trend");

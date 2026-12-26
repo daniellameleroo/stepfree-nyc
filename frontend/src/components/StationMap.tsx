@@ -14,10 +14,8 @@ const NYC_CENTER: [number, number] = [40.73, -73.94];
 
 // Each accessibility level gets its own SHAPE, not just a color (WCAG 1.4.1)
 function markerClass(ada: number): string {
-  // YOUR TURN: return the right CSS class for each accessibility level:
-  //   ada 1 (fully accessible)     -> "marker marker-full"
-  //   ada 2 (partially accessible) -> "marker marker-partial"
-  //   anything else (0)            -> "marker marker-none"
+  if (ada === 1) return "marker marker-full";
+  if (ada === 2) return "marker marker-partial";
   return "marker marker-none";
 }
 // Moves the map to the selected station. Lives inside <MapContainer> so it can use useMap().

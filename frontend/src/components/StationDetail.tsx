@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { getStationHistory, percent, type MonthPoint, type Station } from "../api";
 import DataTable from "./DataTable";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import ReliabilityBadge from "./ReliabilityBadge";
 
 const W = 640, H = 220, PAD = { top: 12, right: 12, bottom: 28, left: 44 };
@@ -48,12 +48,24 @@ export default function StationDetail({ station, complexStops }: { station: Stat
     panel.current?.scrollIntoView({ block: "start", behavior: reduceMotion ? "auto" : "smooth" });
   }, []);
 
+  const [copied, setCopied] = useState(false);
+  async function copyLink() {
+    await navigator.clipboard.writeText(window.location.href);
+    setCopied(true);
+  }
+
   const recent = history.data?.slice(-24) ?? []; // last 2 years
   const worst = recent.length ? recent.reduce((a, b) => (b.elevator_uptime < a.elevator_uptime ? b : a)) : null;
 
   return (
     <section ref={panel} className="detail" aria-labelledby="detail-heading" tabIndex={-1} id="station-detail">
-      <h2 id="detail-heading">{station.name}</h2>
+      <div className="detail-top">
+        <h2 id="detail-heading">{station.name}</h2>
+        <button type="button" className="small-button" onClick={copyLink}>
+          {copied ? "Link copied" : "Copy link"}
+        </button>
+      </div>
+      <p className="visually-hidden" role="status">{copied ? "Link to this station copied" : ""}</p>
       <p>
         <span className={`badge badge-${station.ada}`}>{station.ada_label}</span>{" "}
         {station.borough}, lines {station.routes}
