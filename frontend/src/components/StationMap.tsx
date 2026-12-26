@@ -31,6 +31,7 @@ function makeIcon(station: Station, selected: boolean) {
 export default function StationMap({ stations, selectedComplexId, onSelect }: Props) {
   return (
     <figure className="map-figure" aria-labelledby="map-caption">
+      <h2 className="map-heading">Station map</h2>
       <p id="map-caption" className="map-note">
         Map of {stations.length} subway stops by accessibility. The station list below has the same information
         and works with a keyboard and screen reader.

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getStations, type Station } from "./api";
+import Headline from "./components/Headline";
 import BoroughChart from "./components/BoroughChart";
 import LeastReliable from "./components/LeastReliable";
 import StationDetail from "./components/StationDetail";
@@ -15,11 +16,21 @@ export default function App() {
     <>
       <a className="skip-link" href="#main">Skip to main content</a>
       <header className="topbar">
-        <p className="brand">StepFree NYC</p>
+        <div className="topbar-inner">
+          <p className="brand">
+            <span className="brand-mark" aria-hidden="true">SF</span> StepFree NYC
+          </p>
+          <p className="topbar-note">Subway accessibility, from MTA open data</p>
+        </div>
       </header>
 
       <main id="main" className="page">
         <h1>Can you get to the platform without stairs?</h1>
+        <p className="lede">
+          Only some New York City subway stops have a step-free route, and their elevators don't always work.
+          Find a station, check how reliable its elevators have been, and see how each borough compares.
+        </p>
+        {stations.data && <Headline stations={stations.data} />}
 
         {stations.isPending && <p role="status">Loading stations…</p>}
         {stations.isError && <p role="alert">Could not load stations. {stations.error.message}</p>}
@@ -45,10 +56,17 @@ export default function App() {
           <BoroughChart />
         </div>
 
-        <p role="status" aria-live="polite">
+        <p className="visually-hidden" role="status" aria-live="polite">
           {selected ? `Selected ${selected.name}, ${selected.ada_label.toLowerCase()}.` : ""}
         </p>
       </main>
+      <footer className="footer">
+        <p>
+          Data: MTA Subway Stations, MTA NYCT Subway Elevator and Escalator Availability, and MTA Subway Accessible
+          Station Platform Availability, published on data.ny.gov. StepFree NYC is an independent project and is not
+          affiliated with the MTA.
+        </p>
+      </footer>
     </>
   );
 }
