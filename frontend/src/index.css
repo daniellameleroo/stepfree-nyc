@@ -58,3 +58,39 @@ th[aria-sort="ascending"] .sort-button::after { content: " ▲"; }
 .note { display: block; color: var(--muted); font-size: .8125rem; }
 .small-button { min-height: 2.25rem; padding: 0 .75rem; font: inherit; background: var(--surface); border: 1px solid #8a939d; border-radius: 8px; cursor: pointer; }
 @media (max-width: 640px) { .filters { grid-template-columns: 1fr; } }
+
+/* ---------- Charts ---------- */
+.muted { color: var(--muted); }
+.chart { margin: 0; padding: 1.25rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.chart h2, .chart h3 { margin: 0 0 .25rem; font-size: 1.25rem; }
+.chart-summary { color: var(--ink); margin-bottom: 1rem; }
+.chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-top: 2rem; }
+@media (max-width: 860px) { .chart-grid { grid-template-columns: 1fr; } }
+
+.bar-chart { list-style: none; margin: 0; padding: 0; display: grid; gap: .625rem; counter-reset: rank; }
+.bar-chart li { display: grid; grid-template-columns: 1fr; gap: .2rem; counter-increment: rank; }
+.bar-label::before { content: counter(rank) ". "; font-weight: 700; }
+.bar-label { font-weight: 600; }
+.bar-track { height: .75rem; background: #eceef1; border-radius: 4px; overflow: hidden; }
+.bar-fill { display: block; height: 100%; background: var(--partial); }
+.bar-value { font-size: .9375rem; }
+
+.stack-chart { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+.stack-chart li { display: grid; grid-template-columns: 7.5rem 1fr 6.5rem; gap: .75rem; align-items: center; }
+.stack-bar { display: flex; height: 1.25rem; background: repeating-linear-gradient(45deg, #eceef1 0 6px, #f7f7f9 6px 12px); border-radius: 4px; overflow: hidden; border: 1px solid var(--line); }
+.seg-full { background: var(--full); }
+.seg-partial { background: repeating-linear-gradient(90deg, var(--partial) 0 4px, #fff 4px 6px); }
+.stack-value { font-weight: 700; text-align: right; }
+
+.data-table { margin-top: 1rem; }
+.data-table summary { cursor: pointer; font-weight: 600; min-height: 2rem; }
+.table-scroll.small { max-height: 16rem; margin-top: .5rem; }
+
+.detail { margin-top: 2rem; padding: 1.25rem; background: var(--surface); border: 2px solid var(--ink); border-radius: 12px; }
+.detail h2 { margin: 0 0 .5rem; }
+.detail .chart { border: 0; padding: 0; margin-top: 1rem; }
+.line-chart { width: 100%; height: auto; }
+.line-chart .grid { stroke: var(--line); }
+.line-chart .axis { fill: var(--muted); font-size: 11px; }
+.line-chart .line { fill: none; stroke: var(--focus); stroke-width: 2.5; }
+.line-chart .dot { fill: var(--focus); }

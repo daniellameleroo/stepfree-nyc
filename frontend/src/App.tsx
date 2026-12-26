@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getStations, type Station } from "./api";
-import StationMap from "./components/StationMap";
+import BoroughChart from "./components/BoroughChart";
+import LeastReliable from "./components/LeastReliable";
+import StationDetail from "./components/StationDetail";
 import StationList from "./components/StationList";
+import StationMap from "./components/StationMap";
 
 export default function App() {
   const stations = useQuery({ queryKey: ["stations"], queryFn: getStations });
@@ -28,6 +31,7 @@ export default function App() {
               selectedComplexId={selected?.complex_id ?? null}
               onSelect={setSelected}
             />
+            {selected && <StationDetail key={selected.complex_id} station={selected} />}
             <StationList
               stations={stations.data}
               selectedComplexId={selected?.complex_id ?? null}
@@ -35,6 +39,11 @@ export default function App() {
             />
           </>
         )}
+
+        <div className="chart-grid">
+          <LeastReliable />
+          <BoroughChart />
+        </div>
 
         <p role="status" aria-live="polite">
           {selected ? `Selected ${selected.name}, ${selected.ada_label.toLowerCase()}.` : ""}
