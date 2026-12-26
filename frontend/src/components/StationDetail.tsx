@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { getStationHistory, percent, type MonthPoint, type Station } from "../api";
 import DataTable from "./DataTable";
+import { useEffect, useRef } from "react";
+import ReliabilityBadge from "./ReliabilityBadge";
 
 const W = 640, H = 220, PAD = { top: 12, right: 12, bottom: 28, left: 44 };
 const shortMonth = (iso: string) =>
@@ -30,27 +32,64 @@ function UptimeLine({ points }: { points: MonthPoint[] }) {
   );
 }
 
-export default function StationDetail({ station }: { station: Station }) {
+export default function StationDetail({ station, complexStops }: { station: Station; complexStops: Station[] }) {
+  const stepFreeStops = complexStops.filter((s) => s.ada !== 0);
   const history = useQuery({
     queryKey: ["history", station.complex_id],
     queryFn: () => getStationHistory(station.complex_id),
-    enabled: station.ada !== 0, // stations with no elevators have no history
+    retry: false, // stations with no elevators have no history
   });
+// Move keyboard and screen-reader focus to this panel when a station is chosen,
+  // so users land on the details instead of staying lost in the list
+  const panel = useRef<HTMLElement>(null);
+  useEffect(() => {
+    panel.current?.focus();
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    panel.current?.scrollIntoView({ block: "start", behavior: reduceMotion ? "auto" : "smooth" });
+  }, []);
+
   const recent = history.data?.slice(-24) ?? []; // last 2 years
   const worst = recent.length ? recent.reduce((a, b) => (b.elevator_uptime < a.elevator_uptime ? b : a)) : null;
 
   return (
-    <section className="detail" aria-labelledby="detail-heading" tabIndex={-1} id="station-detail">
+    <section ref={panel} className="detail" aria-labelledby="detail-heading" tabIndex={-1} id="station-detail">
       <h2 id="detail-heading">{station.name}</h2>
       <p>
         <span className={`badge badge-${station.ada}`}>{station.ada_label}</span>{" "}
         {station.borough}, lines {station.routes}
       </p>
       {station.ada_notes && <p className="note">{station.ada_notes}</p>}
-
-      {station.ada === 0 && <p>This station has no step-free route, so there is no elevator data.</p>}
-      {history.isPending && station.ada !== 0 && <p role="status">Loading elevator history…</p>}
-      {history.isError && <p role="alert">No elevator history for this station.</p>}
+        {station.ada === 0 && station.elevator_uptime !== null && (
+        <p className="callout">
+          {stepFreeStops.length > 0
+            ? `These platforms are not step-free. The elevators counted here serve other parts of the same station complex: ${stepFreeStops.map((s) => `${s.name} (${s.routes})`).join(", ")}.`
+            : "This station has elevators, but the MTA does not list it as accessible. The elevators may not reach every platform."}
+        </p>
+      )}
+            {station.elevator_uptime !== null && (
+        <p className="detail-reliability">
+          {complexStops.length > 0 ? "Elevators in this station complex, last 12 months:" : "Elevators, last 12 months:"}{" "}
+          <ReliabilityBadge uptime={station.elevator_uptime} />
+        </p>
+      )}
+            {station.escalator_uptime !== null && (
+        <>
+          <p className="detail-reliability">
+            Escalators in this station complex, last 12 months:{" "}
+            <ReliabilityBadge uptime={station.escalator_uptime} />
+          </p>
+          <p className="note">Escalators help with strollers, canes and long stairs, but they are not a step-free route.</p>
+        </>
+      )}
+      {station.ada !== 0 && station.elevator_uptime !== null && station.elevator_uptime < 0.95 && (
+        <p className="callout">
+          The MTA lists this station as accessible, but its elevators were out{" "}
+          {percent(1 - station.elevator_uptime)} of the time, about{" "}
+          {Math.round((1 - station.elevator_uptime) * 30)} days a month. Check before you go.
+        </p>
+      )}
+      {history.isPending && <p role="status">Loading elevator history…</p>}
+      {history.isError && <p>This station has no elevator data.</p>}
 
       {recent.length > 0 && worst && (
         <figure className="chart">

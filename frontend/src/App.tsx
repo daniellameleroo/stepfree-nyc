@@ -42,7 +42,15 @@ export default function App() {
               selectedComplexId={selected?.complex_id ?? null}
               onSelect={setSelected}
             />
-            {selected && <StationDetail key={selected.complex_id} station={selected} />}
+            {selected && (
+              <StationDetail
+                key={selected.complex_id}
+                station={selected}
+                complexStops={stations.data.filter(
+                  (s) => s.complex_id === selected.complex_id && s.stop_id !== selected.stop_id,
+                )}
+              />
+            )}
             <StationList
               stations={stations.data}
               selectedComplexId={selected?.complex_id ?? null}

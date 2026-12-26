@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { percent, type Station } from "../api";
+import type { Station } from "../api";
+import ReliabilityBadge from "./ReliabilityBadge";
 
 interface Props {
   stations: Station[];
@@ -7,7 +8,7 @@ interface Props {
   onSelect: (station: Station) => void;
 }
 
-type SortKey = "name" | "uptime";
+type SortKey = "name" | "uptime" | "escalator";
 const BOROUGHS = ["All boroughs", "Bronx", "Brooklyn", "Manhattan", "Queens", "Staten Island"];
 const ACCESS = [
   { value: "all", label: "Any accessibility" },
@@ -31,13 +32,13 @@ export default function StationList({ stations, selectedComplexId, onSelect }: P
         (borough === "All boroughs" || s.borough === borough) &&
         (access === "all" || String(s.ada) === access)
       );
-      return true;
+      
     });
-    return filtered.sort((a, b) =>
-      sortBy === "name"
-        ? a.name.localeCompare(b.name)
-        : (a.elevator_uptime ?? 2) - (b.elevator_uptime ?? 2), // stations without elevators go last
-    );
+    return filtered.sort((a, b) => {
+      if (sortBy === "name") return a.name.localeCompare(b.name);
+      if (sortBy === "escalator") return (a.escalator_uptime ?? 2) - (b.escalator_uptime ?? 2);
+      return (a.elevator_uptime ?? 2) - (b.elevator_uptime ?? 2); // stations without elevators go last
+    });
   }, [stations, query, borough, access, sortBy]);
 
   return (
@@ -68,11 +69,13 @@ export default function StationList({ stations, selectedComplexId, onSelect }: P
       <p className="result-count" role="status" aria-live="polite">
         {visible.length} {visible.length === 1 ? "station" : "stations"}
       </p>
-
+      <p className="legend-reliability">
+        Uptime over the last 12 months: Reliable is 95% or more, Often out is 85–95%, Unreliable is under 85%.
+      </p>
       <div className="table-scroll">
         <table>
           <caption className="visually-hidden">
-            Subway stations with accessibility and elevator uptime over the last 12 months
+            Subway stations with accessibility, elevator uptime and escalator uptime over the last 12 months
           </caption>
           <thead>
             <tr>
@@ -85,6 +88,11 @@ export default function StationList({ stations, selectedComplexId, onSelect }: P
               <th scope="col" aria-sort={sortBy === "uptime" ? "ascending" : "none"}>
                 <button type="button" className="sort-button" onClick={() => setSortBy("uptime")}>
                   Elevator uptime
+                </button>
+              </th>
+              <th scope="col" aria-sort={sortBy === "escalator" ? "ascending" : "none"}>
+                <button type="button" className="sort-button" onClick={() => setSortBy("escalator")}>
+                  Escalator uptime
                 </button>
               </th>
               <th scope="col"><span className="visually-hidden">Actions</span></th>
@@ -100,7 +108,8 @@ export default function StationList({ stations, selectedComplexId, onSelect }: P
                   <span className={`badge badge-${s.ada}`}>{s.ada_label}</span>
                   {s.ada_notes && <span className="note">{s.ada_notes}</span>}
                 </td>
-                <td>{s.elevator_uptime === null ? "No elevators" : percent(s.elevator_uptime)}</td>
+                <td><ReliabilityBadge uptime={s.elevator_uptime} /></td>
+                <td><ReliabilityBadge uptime={s.escalator_uptime} empty="No escalators" /></td>
                 <td>
                   <button type="button" className="small-button" onClick={() => onSelect(s)}
                     aria-label={`Show details for ${s.name}`}>

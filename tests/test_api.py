@@ -89,3 +89,10 @@ def test_borough_summary(client):
     rows = {r["borough"]: r for r in client.get("/api/boroughs/summary").json()}
     assert rows["Queens"]["not_accessible"] == 1
     assert rows["Bronx"]["percent_fully_accessible"] == 1.0
+
+def test_stations_keep_elevators_and_escalators_separate(client):
+    by_name = {s["name"]: s for s in client.get("/api/stations").json()}
+    times_sq = by_name["Times Sq-42 St"]
+    assert times_sq["elevator_uptime"] == 0.9
+    assert times_sq["escalator_uptime"] == 0.2
+    assert by_name["161 St-Yankee Stadium"]["escalator_uptime"] is None  # no escalators there

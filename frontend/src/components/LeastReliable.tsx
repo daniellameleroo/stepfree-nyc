@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { getLeastReliable, percent } from "../api";
+import ReliabilityBadge from "./ReliabilityBadge";
 
 const monthName = (iso: string) =>
   new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, { month: "short", year: "numeric" });
@@ -27,8 +28,8 @@ export default function LeastReliable() {
               <span className="bar-fill" style={{ width: `${s.elevator_uptime * 100}%` }} />
             </span>
             <span className="bar-value">
-              {percent(s.elevator_uptime)}
-              <span className="muted">, {s.unscheduled_outages} unplanned outages</span>
+              <ReliabilityBadge uptime={s.elevator_uptime} />
+              <span className="muted">{s.unscheduled_outages} unplanned outages</span>
             </span>
           </li>
         ))}

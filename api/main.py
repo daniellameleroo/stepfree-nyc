@@ -25,6 +25,7 @@ class Station(BaseModel):
     ada_label: str
     ada_notes: str | None
     elevator_uptime: float | None  # last 12 months, 0 to 1; None if no elevator data
+    escalator_uptime: float | None  # same, for escalators
 
 
 class RankedStation(BaseModel):
@@ -72,14 +73,16 @@ def health():
 
 @app.get("/api/stations", response_model=list[Station])
 def list_stations(conn: Connection = Depends(get_conn)):
-    """Every subway stop with its accessibility and recent elevator uptime (for the map)."""
-    uptime, _, _ = queries.elevator_uptime_by_complex(conn)
+    """Every subway stop with its accessibility and recent elevator and escalator uptime (for the map)."""
+    elevators, _, _ = queries.uptime_by_complex(conn, equipment_type="Elevator")
+    escalators, _, _ = queries.uptime_by_complex(conn, equipment_type="Escalator")
     return [
         Station(
             stop_id=s.stop_id, complex_id=s.complex_id, name=s.name, borough=s.borough,
             routes=s.routes or "", latitude=s.latitude, longitude=s.longitude,
             ada=s.ada, ada_label=ADA_LABELS.get(s.ada, "Unknown"), ada_notes=s.ada_notes,
-            elevator_uptime=round(uptime[s.complex_id].uptime, 4) if s.complex_id in uptime else None,
+            elevator_uptime=round(elevators[s.complex_id].uptime, 4) if s.complex_id in elevators else None,
+            escalator_uptime=round(escalators[s.complex_id].uptime, 4) if s.complex_id in escalators else None,
         )
         for s in queries.all_stations(conn)
     ]
@@ -92,7 +95,7 @@ def least_reliable(
     conn: Connection = Depends(get_conn),
 ):
     """Station complexes whose elevators worked the least, over the last `months` months."""
-    uptime, start, end = queries.elevator_uptime_by_complex(conn, months)
+    uptime,start, end = queries.uptime_by_complex(conn, months)
     if end is None:
         raise HTTPException(status_code=404, detail="No elevator data loaded yet")
 
@@ -111,7 +114,7 @@ def least_reliable(
             RankedStation(
                 complex_id=r.complex_id, name=names[r.complex_id].name, borough=names[r.complex_id].borough,
                 elevator_uptime=round(r.uptime, 4), unscheduled_outages=r.unscheduled_outages,
-                entrapments=r.entrapments, elevators=r.elevators,
+                entrapments=r.entrapments, elevators=r.machines,
             )
             for r in ranked
             if r.complex_id in names

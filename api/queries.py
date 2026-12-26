@@ -16,8 +16,8 @@ def months_back(month: date, n: int) -> date:
     total = month.year * 12 + (month.month -1) - (n -1)
     return date(total // 12, total % 12 + 1, 1)
 
-def elevator_uptime_by_complex(conn: Connection, months: int = 12):
-    """Average elevator availability per station over the last 'months' months"""
+def uptime_by_complex(conn: Connection, months: int = 12, equipment_type: str = "Elevator"):
+    """Average availability per station complex over the last `months` months, for one equipment type."""
     end = latest_month(conn)
     if end is None:
         return {}, None, None
@@ -28,10 +28,10 @@ def elevator_uptime_by_complex(conn: Connection, months: int = 12):
             func.avg(equipment_monthly.c.availability).label("uptime"),
             func.sum(equipment_monthly.c.unscheduled_outages).label("unscheduled_outages"),
             func.sum(equipment_monthly.c.entrapments).label("entrapments"),
-            func.count(func.distinct(equipment_monthly.c.equipment_code)).label("elevators"),
+            func.count(func.distinct(equipment_monthly.c.equipment_code)).label("machines"),
         )
         .where(
-            equipment_monthly.c.equipment_type == "Elevator",
+            equipment_monthly.c.equipment_type == equipment_type,
             equipment_monthly.c.month.between(start,end),
             equipment_monthly.c.availability.is_not(None),
         )

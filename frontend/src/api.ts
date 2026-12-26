@@ -9,7 +9,8 @@ export interface Station {
   ada: number; // 0 = not accessible, 1 = fully, 2 = partially
   ada_label: string;
   ada_notes: string | null;
-  elevator_uptime: number | null; // last 12 months, 0 to 1
+  elevator_uptime: number | null;
+  escalator_uptime: number | null; // last 12 months, 0 to 1
 }
 
 export interface RankedStation {

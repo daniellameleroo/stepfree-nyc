@@ -4,8 +4,8 @@ import type { Station } from "../api";
 export default function Headline({ stations }: { stations: Station[] }) {
   const total = stations.length;
   const full = stations.filter((s) => s.ada === 1).length;
-  const withUptime = stations.filter((s) => s.elevator_uptime !== null);
-  const below90 = withUptime.filter((s) => (s.elevator_uptime ?? 1) < 0.9).length;
+  const accessibleWithUptime = stations.filter((s) => s.ada !== 0 && s.elevator_uptime !== null);
+  const below90 = accessibleWithUptime.filter((s) => (s.elevator_uptime ?? 1) < 0.9).length;
 
   return (
     <section className="headline" aria-label="Key numbers">
