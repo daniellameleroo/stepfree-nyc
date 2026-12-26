@@ -30,3 +30,31 @@ h1 { font-size: 1.75rem; margin: 0 0 1rem; }
 .marker-partial { border-radius: 50%; background: linear-gradient(90deg, var(--partial) 50%, #fff 50%); box-shadow: 0 0 0 2px var(--partial); }
 .marker-none { width: 11px; height: 11px; background: #fff; border: 2px solid var(--none); box-shadow: none; }
 .marker.is-selected { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Station list ---------- */
+.station-list { margin-top: 2rem; }
+.station-list h2 { font-size: 1.375rem; margin: 0 0 .75rem; }
+.filters { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: .75rem; }
+.field label { display: block; font-weight: 600; margin-bottom: .25rem; }
+.field input, .field select {
+  width: 100%; min-height: 2.75rem; padding: .5rem .75rem; font: inherit; color: var(--ink);
+  background: var(--surface); border: 1px solid #8a939d; border-radius: 8px;
+}
+.result-count { color: var(--muted); margin: .75rem 0 .5rem; }
+.table-scroll { max-height: 28rem; overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: .5rem .75rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+thead th { position: sticky; top: 0; background: var(--surface); z-index: 1; font-size: .9375rem; }
+tbody th { font-weight: 600; }
+tr.is-selected { background: #eef3ff; }
+.sort-button { font: inherit; font-weight: 700; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+th[aria-sort="ascending"] .sort-button::after { content: " ▲"; }
+.badge { display: inline-block; padding: .05rem .5rem; border-radius: 6px; font-size: .875rem; font-weight: 600; }
+.badge-1 { background: #dff3ea; color: #08573f; }
+.badge-2 { background: #fdebd9; color: #8a4600; }
+.badge-0 { background: #eceef1; color: #3f4650; }
+.note { display: block; color: var(--muted); font-size: .8125rem; }
+.small-button { min-height: 2.25rem; padding: 0 .75rem; font: inherit; background: var(--surface); border: 1px solid #8a939d; border-radius: 8px; cursor: pointer; }
+@media (max-width: 640px) { .filters { grid-template-columns: 1fr; } }

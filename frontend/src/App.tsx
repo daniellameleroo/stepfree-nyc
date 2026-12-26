@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getStations, type Station } from "./api";
 import StationMap from "./components/StationMap";
+import StationList from "./components/StationList";
 
 export default function App() {
   const stations = useQuery({ queryKey: ["stations"], queryFn: getStations });
@@ -21,11 +22,18 @@ export default function App() {
         {stations.isError && <p role="alert">Could not load stations. {stations.error.message}</p>}
 
         {stations.data && (
-          <StationMap
-            stations={stations.data}
-            selectedComplexId={selected?.complex_id ?? null}
-            onSelect={setSelected}
-          />
+          <>
+            <StationMap
+              stations={stations.data}
+              selectedComplexId={selected?.complex_id ?? null}
+              onSelect={setSelected}
+            />
+            <StationList
+              stations={stations.data}
+              selectedComplexId={selected?.complex_id ?? null}
+              onSelect={setSelected}
+            />
+          </>
         )}
 
         <p role="status" aria-live="polite">
