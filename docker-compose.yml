@@ -1,0 +1,14 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: stepfree
+      POSTGRES_PASSWORD: stepfree
+      POSTGRES_DB: stepfree
+    ports:
+      - "5434:5432"   # 5434 so it doesn't clash with your other projects
+    volumes:
+      - stepfree_data:/var/lib/postgresql/data
+
+volumes:
+  stepfree_data:
