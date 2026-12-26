@@ -1,0 +1,32 @@
+:root {
+  --page: #f7f7f4;
+  --surface: #ffffff;
+  --ink: #16202b;
+  --muted: #55606c;
+  --line: #d7dbe0;
+  --full: #0b6e4f;      /* fully accessible */
+  --partial: #b35c00;   /* partially accessible */
+  --none: #6b7280;      /* not accessible */
+  --focus: #1d4ed8;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font-family: system-ui, sans-serif; line-height: 1.5; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.skip-link { position: absolute; left: -999px; }
+.skip-link:focus { left: 1rem; top: 1rem; z-index: 2000; background: var(--ink); color: #fff; padding: .5rem 1rem; }
+.topbar, .page { max-width: 72rem; margin: 0 auto; padding: 1rem 1.25rem; }
+.brand { font-weight: 800; margin: 0; }
+h1 { font-size: 1.75rem; margin: 0 0 1rem; }
+
+.map-figure { margin: 0; }
+.map-note { color: var(--muted); margin: 0 0 .5rem; }
+.map { height: 32rem; border: 1px solid var(--line); border-radius: 12px; }
+.map-legend { display: flex; gap: 1.25rem; flex-wrap: wrap; padding: .5rem 0; color: var(--muted); }
+.map-legend > span { display: inline-flex; align-items: center; gap: .4rem; }
+
+/* Marker shapes */
+.marker { display: inline-block; width: 16px; height: 16px; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.45); }
+.marker-full { background: var(--full); border-radius: 50%; }
+.marker-partial { border-radius: 50%; background: linear-gradient(90deg, var(--partial) 50%, #fff 50%); box-shadow: 0 0 0 2px var(--partial); }
+.marker-none { width: 11px; height: 11px; background: #fff; border: 2px solid var(--none); box-shadow: none; }
+.marker.is-selected { outline: 3px solid var(--ink); outline-offset: 2px; }
