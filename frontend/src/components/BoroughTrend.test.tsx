@@ -22,10 +22,12 @@ describe("BoroughTrend", () => {
     expect(summary).toHaveTextContent("Manhattan was highest at 98.2%");
   });
 
-  it("draws one card per borough and none for the average", async () => {
+  it("highlights the borough that improved least and labels every line, including the average", async () => {
     mockApi({ "/api/boroughs/trend": trend });
-    renderWithQuery(<BoroughTrend />);
-    expect(await screen.findAllByRole("heading", { level: 3 })).toHaveLength(2);
+    const { container } = renderWithQuery(<BoroughTrend />);
+    await screen.findByText(/was lowest at/);
+    expect(container.querySelector(".label-focus")).toHaveTextContent("Bronx 94.9%");
+    expect(container.querySelector(".line-chart")).toHaveTextContent("Citywide average");
   });
 
   it("has no accessibility violations", async () => {

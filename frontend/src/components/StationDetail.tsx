@@ -1,21 +1,28 @@
 import { useQuery } from "@tanstack/react-query";
 import { getStationHistory, percent, type MonthPoint, type Station } from "../api";
 import DataTable from "./DataTable";
+import { useWidth } from "../useWidth";
 import { useEffect, useRef, useState } from "react";
 import ReliabilityBadge from "./ReliabilityBadge";
+import LineBullets from "./LineBullets";
 
-const W = 640, H = 220, PAD = { top: 12, right: 12, bottom: 28, left: 44 };
+const PAD = { top: 12, right: 12, bottom: 28, left: 44 };
 const shortMonth = (iso: string) =>
   new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, { month: "short", year: "2-digit" });
 
 // A simple hand-built SVG line chart of monthly elevator uptime
 function UptimeLine({ points }: { points: MonthPoint[] }) {
+  // Drawn at its real width, so the labels stay readable on a phone
+  const [ref, W] = useWidth<HTMLDivElement>(640);
+  const narrow = W < 520;
+  const H = narrow ? 200 : 220;
   const x = (i: number) => PAD.left + (i / Math.max(points.length - 1, 1)) * (W - PAD.left - PAD.right);
   const y = (v: number) => PAD.top + (1 - v) * (H - PAD.top - PAD.bottom);
   const path = points.map((p, i) => `${i === 0 ? "M" : "L"}${x(i)},${y(p.elevator_uptime)}`).join(" ");
-  const labelEvery = Math.ceil(points.length / 6);
+  const labelEvery = Math.ceil(points.length / (narrow ? 4 : 6));
 
   return (
+    <div ref={ref}>
     <svg viewBox={`0 0 ${W} ${H}`} className="line-chart" aria-hidden="true">
       {[0, 0.5, 1].map((v) => (
         <g key={v}>
@@ -29,10 +36,17 @@ function UptimeLine({ points }: { points: MonthPoint[] }) {
         <text key={p.month} x={x(i)} y={H - 8} textAnchor="middle" className="axis">{shortMonth(p.month)}</text>
       ))}
     </svg>
+    </div>
   );
 }
 
-export default function StationDetail({ station, complexStops }: { station: Station; complexStops: Station[] }) {
+interface Props {
+  station: Station;
+  complexStops: Station[];
+  onClose: () => void;
+}
+
+export default function StationDetail({ station, complexStops, onClose }: Props) {
   const stepFreeStops = complexStops.filter((s) => s.ada !== 0);
   const history = useQuery({
     queryKey: ["history", station.complex_id],
@@ -58,17 +72,29 @@ export default function StationDetail({ station, complexStops }: { station: Stat
   const worst = recent.length ? recent.reduce((a, b) => (b.elevator_uptime < a.elevator_uptime ? b : a)) : null;
 
   return (
-    <section ref={panel} className="detail" aria-labelledby="detail-heading" tabIndex={-1} id="station-detail">
+    <section
+      ref={panel}
+      className="detail"
+      aria-labelledby="detail-heading"
+      tabIndex={-1}
+      id="station-detail"
+      onKeyDown={(e) => { if (e.key === "Escape") onClose(); }} // Escape closes the panel
+    >
       <div className="detail-top">
         <h2 id="detail-heading">{station.name}</h2>
-        <button type="button" className="small-button" onClick={copyLink}>
-          {copied ? "Link copied" : "Copy link"}
-        </button>
+<span className="detail-actions">
+          <button type="button" className="small-button" onClick={copyLink}>
+            {copied ? "Link copied" : "Copy link"}
+          </button>
+          <button type="button" className="small-button close-button" onClick={onClose} aria-label={`Close ${station.name}`}>
+            <span aria-hidden="true">×</span> Close
+          </button>
+        </span>
       </div>
       <p className="visually-hidden" role="status">{copied ? "Link to this station copied" : ""}</p>
       <p>
-        <span className={`badge badge-${station.ada}`}>{station.ada_label}</span>{" "}
-        {station.borough}, lines {station.routes}
+        <span className="visually-hidden">Lines </span><LineBullets routes={station.routes} /> {station.borough}.{" "}
+        <span className={`badge badge-${station.ada}`}>{station.ada_label}</span>
       </p>
       {station.ada_notes && <p className="note">{station.ada_notes}</p>}
         {station.ada === 0 && station.elevator_uptime !== null && (

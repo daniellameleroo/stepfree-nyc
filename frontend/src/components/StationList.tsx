@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import type { Station } from "../api";
 import ReliabilityBadge from "./ReliabilityBadge";
+import LineBullets from "./LineBullets";
 
 interface Props {
   stations: Station[];
@@ -42,8 +43,7 @@ export default function StationList({ stations, selectedComplexId, onSelect }: P
   }, [stations, query, borough, access, sortBy]);
 
   return (
-    <section className="station-list" aria-labelledby="list-heading">
-      <h2 id="list-heading">Find a station</h2>
+    <div className="station-list">
 
       <div className="filters">
         <div className="field">
@@ -63,6 +63,14 @@ export default function StationList({ stations, selectedComplexId, onSelect }: P
             {ACCESS.map((a) => <option key={a.value} value={a.value}>{a.label}</option>)}
           </select>
         </div>
+        <div className="field sort-field">
+          <label htmlFor="sort-select">Sort by</label>
+          <select id="sort-select" value={sortBy} onChange={(e) => setSortBy(e.target.value as SortKey)}>
+            <option value="name">Station name</option>
+            <option value="uptime">Elevator uptime, worst first</option>
+            <option value="escalator">Escalator uptime, worst first</option>
+          </select>
+        </div>
       </div>
 
       {/* Screen readers hear the result count whenever the filters change */}
@@ -73,44 +81,45 @@ export default function StationList({ stations, selectedComplexId, onSelect }: P
         Uptime over the last 12 months: Reliable is 95% or more, Often out is 85–95%, Unreliable is under 85%.
       </p>
       <div className="table-scroll">
-        <table>
+        {/* Explicit roles keep this a real table for screen readers when phones show it as stacked rows */}
+        <table className="stack-table" role="table">
           <caption className="visually-hidden">
             Subway stations with accessibility, elevator uptime and escalator uptime over the last 12 months
           </caption>
-          <thead>
-            <tr>
-              <th scope="col" aria-sort={sortBy === "name" ? "ascending" : "none"}>
+          <thead role="rowgroup">
+            <tr role="row">
+              <th scope="col" role="columnheader" aria-sort={sortBy === "name" ? "ascending" : "none"}>
                 <button type="button" className="sort-button" onClick={() => setSortBy("name")}>Station</button>
               </th>
-              <th scope="col">Borough</th>
-              <th scope="col">Lines</th>
-              <th scope="col">Accessibility</th>
-              <th scope="col" aria-sort={sortBy === "uptime" ? "ascending" : "none"}>
+              <th scope="col" role="columnheader">Borough</th>
+              <th scope="col" role="columnheader">Lines</th>
+              <th scope="col" role="columnheader">Accessibility</th>
+              <th scope="col" role="columnheader" aria-sort={sortBy === "uptime" ? "ascending" : "none"}>
                 <button type="button" className="sort-button" onClick={() => setSortBy("uptime")}>
                   Elevator uptime
                 </button>
               </th>
-              <th scope="col" aria-sort={sortBy === "escalator" ? "ascending" : "none"}>
+              <th scope="col" role="columnheader" aria-sort={sortBy === "escalator" ? "ascending" : "none"}>
                 <button type="button" className="sort-button" onClick={() => setSortBy("escalator")}>
                   Escalator uptime
                 </button>
               </th>
-              <th scope="col"><span className="visually-hidden">Actions</span></th>
+              <th scope="col" role="columnheader"><span className="visually-hidden">Actions</span></th>
             </tr>
           </thead>
-          <tbody>
+          <tbody role="rowgroup">
             {visible.map((s) => (
-              <tr key={s.stop_id} className={s.complex_id === selectedComplexId ? "is-selected" : undefined}>
-                <th scope="row">{s.name}</th>
-                <td>{s.borough}</td>
-                <td>{s.routes}</td>
-                <td>
+              <tr key={s.stop_id} className={s.complex_id === selectedComplexId ? "is-selected" : undefined} role="row">
+                <th scope="row" role="rowheader">{s.name}</th>
+                <td role="cell" data-label="Borough">{s.borough}</td>
+                <td role="cell" data-label="Lines"><LineBullets routes={s.routes} /></td>
+                <td role="cell" data-label="Access">
                   <span className={`badge badge-${s.ada}`}>{s.ada_label}</span>
                   {s.ada_notes && <span className="note">{s.ada_notes}</span>}
                 </td>
-                <td><ReliabilityBadge uptime={s.elevator_uptime} /></td>
-                <td><ReliabilityBadge uptime={s.escalator_uptime} empty="No escalators" /></td>
-                <td>
+                <td role="cell" data-label="Elevators"><ReliabilityBadge uptime={s.elevator_uptime} /></td>
+                <td role="cell" data-label="Escalators"><ReliabilityBadge uptime={s.escalator_uptime} empty="No escalators" /></td>
+                <td role="cell" className="cell-action">
                   <button type="button" className="small-button" onClick={() => onSelect(s)}
                     aria-label={`Show details for ${s.name}`}>
                     Details
@@ -121,6 +130,6 @@ export default function StationList({ stations, selectedComplexId, onSelect }: P
           </tbody>
         </table>
       </div>
-    </section>
+    </div>
   );
 }

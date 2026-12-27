@@ -70,6 +70,7 @@ Three open datasets the MTA publishes on [data.ny.gov](https://data.ny.gov):
 - [MTA Subway Stations](https://data.ny.gov/d/39hk-dx4f): names, locations and ADA status
 - [MTA NYCT Subway Elevator and Escalator Availability](https://data.ny.gov/d/rc78-7x78): monthly, per machine, since 2015
 - [MTA Subway Accessible Station Platform Availability](https://data.ny.gov/d/thh2-syn7): monthly, per borough, since 2018
+- [MTA Subway Service Lines](https://data.ny.gov/d/s692-irgq): line shapes drawn on the map
 
 Things I found in the data and how the site handles them:
 
@@ -100,7 +101,12 @@ pip install -r requirements.txt
 set -a; source .env; set +a      # makes DATABASE_URL available
 python -m etl.load
 
-# 4. Start the API (http://localhost:8001)
+# 4. Subway line shapes for the map (MTA Subway Service Lines), simplified from 9 MB to 0.1 MB
+#    (already in the repo; only needed to refresh them)
+curl -L -o frontend/public/subway-lines.geojson "https://data.ny.gov/api/v3/views/s692-irgq/query.geojson?accessType=DOWNLOAD"
+python -m etl.simplify_lines
+
+# 5. Start the API (http://localhost:8001)
 uvicorn api.main:app --reload --port 8001
 ```
 

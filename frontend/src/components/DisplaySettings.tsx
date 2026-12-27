@@ -32,7 +32,7 @@ export default function DisplaySettings() {
 
   return (
     <details className="display-settings">
-      <summary>Display settings</summary>
+      <summary>Text and contrast</summary>
       <div className="display-panel">
         <fieldset>
           <legend>Text size</legend>

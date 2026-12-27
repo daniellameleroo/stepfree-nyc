@@ -62,11 +62,12 @@ export default function Methodology() {
 
       <details>
         <summary>Where does the data come from?</summary>
-        <p>Three open datasets the MTA publishes on data.ny.gov:</p>
+        <p>Four open datasets the MTA publishes on data.ny.gov:</p>
         <ul>
           <li><a href="https://data.ny.gov/d/39hk-dx4f">MTA Subway Stations</a>, for names, locations and accessibility</li>
           <li><a href="https://data.ny.gov/d/rc78-7x78">MTA NYCT Subway Elevator and Escalator Availability</a>, monthly per machine</li>
           <li><a href="https://data.ny.gov/d/thh2-syn7">MTA Subway Accessible Station Platform Availability</a>, monthly per borough</li>
+          <li><a href="https://data.ny.gov/d/s692-irgq">MTA Subway Service Lines</a>, the line shapes on the map</li>
         </ul>
         <p>The MTA publishes this data with a delay of a few months, so the newest month here is not this month.</p>
       </details>

@@ -7,13 +7,13 @@ import DisplaySettings from "./DisplaySettings";
 describe("DisplaySettings", () => {
   it("has no accessibility violations when open", async () => {
     const { container } = render(<DisplaySettings />);
-    await userEvent.click(screen.getByText("Display settings"));
+    await userEvent.click(screen.getByText("Text and contrast"));
     expect(await axe(container)).toHaveNoViolations();
   });
 
   it("changes text size and contrast, and remembers them", async () => {
     render(<DisplaySettings />);
-    await userEvent.click(screen.getByText("Display settings"));
+    await userEvent.click(screen.getByText("Text and contrast"));
     await userEvent.click(screen.getByRole("radio", { name: "Larger" }));
     await userEvent.click(screen.getByRole("checkbox", { name: "High contrast" }));
 
